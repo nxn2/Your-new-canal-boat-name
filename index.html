@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canal Boat Name Generator</title>
+    <!-- Use the Inter font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Load Tailwind CSS from CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* A light blue-gray background */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white p-8 md:p-12 rounded-xl shadow-2xl max-w-lg w-full text-center">
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">
+            Canal Boat Name Generator
+        </h1>
+        <p class="text-gray-600 mb-8">
+            Enter your first and last name to get your unique canal boat name!
+        </p>
+
+        <!-- Input Form -->
+        <div class="space-y-6 mb-8">
+            <div>
+                <label for="firstName" class="block text-left text-sm font-medium text-gray-700 mb-1">
+                    First Name
+                </label>
+                <input type="text" id="firstName" placeholder="e.g., Jane"
+                       class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-800">
+            </div>
+            <div>
+                <label for="lastName" class="block text-left text-sm font-medium text-gray-700 mb-1">
+                    Last Name
+                </label>
+                <input type="text" id="lastName" placeholder="e.g., Doe"
+                       class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-gray-800">
+            </div>
+            <button id="generateBtn"
+                    class="w-full px-6 py-3 rounded-full text-white font-semibold transition-transform duration-200 transform hover:scale-105
+                           bg-gradient-to-r from-blue-500 to-indigo-600 shadow-lg hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                Generate My Name
+            </button>
+        </div>
+
+        <!-- Output Section -->
+        <div id="resultContainer" class="min-h-[100px] flex items-center justify-center p-4 rounded-xl border border-gray-200 bg-gray-50 shadow-inner">
+            <p id="resultText" class="text-2xl md:text-3xl font-bold text-gray-700 italic">
+                Your name will appear here.
+            </p>
+        </div>
+
+        <!-- Message Box for Alerts (avoids using window.alert) -->
+        <div id="messageBox" class="mt-4 p-4 text-sm text-center rounded-lg hidden" role="alert"></div>
+    </div>
+
+    <script>
+        // Use an object/dictionary for efficient lookup
+        const adjectives = {
+            A: 'Abrasive', B: 'Bumbling', C: 'Cranky', D: 'Daft', E: 'Egomaniacal',
+            F: 'Fidgety', G: 'Gauche', H: 'Hoity-toity', I: 'Ignorant', J: 'Jaundiced',
+            K: 'Klutzy', L: 'Ludicrous', M: 'Maudlin', N: 'Nefarious', O: 'Obnoxious',
+            P: 'Perplexing', Q: 'Quirky', R: 'Rancid', S: 'Scruffy', T: 'Turbulent',
+            U: 'Unbelievable', V: 'Vulgar', W: 'Whimsical', X: 'Xenophobic', Y: 'Yelping',
+            Z: 'Zany'
+        };
+
+        const animals = {
+            A: 'Alligator', B: 'Bear', C: 'Coyote', D: 'Deer', E: 'Elephant',
+            F: 'Fox', G: 'Gorilla', H: 'Hippo', I: 'Impala', J: 'Jaguar',
+            K: 'Koala', L: 'Lion', M: 'Monkey', N: 'Narwhal', O: 'Ostrich',
+            P: 'Penguin', Q: 'Quail', R: 'Rhino', S: 'Snake', T: 'Tiger',
+            U: 'Urchin', V: 'Vulture', W: 'Wolf', X: 'Xenops', Y: 'Yak',
+            Z: 'Zebra'
+        };
+
+        const generateBtn = document.getElementById('generateBtn');
+        const firstNameInput = document.getElementById('firstName');
+        const lastNameInput = document.getElementById('lastName');
+        const resultText = document.getElementById('resultText');
+        const messageBox = document.getElementById('messageBox');
+
+        // Function to display messages without using window.alert
+        function showMessage(message, type = 'error') {
+            messageBox.textContent = message;
+            messageBox.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-green-100', 'text-green-700');
+            if (type === 'error') {
+                messageBox.classList.add('bg-red-100', 'text-red-700');
+            } else {
+                messageBox.classList.add('bg-green-100', 'text-green-700');
+            }
+        }
+
+        // Add a click event listener to the button
+        generateBtn.addEventListener('click', () => {
+            const firstName = firstNameInput.value.trim().toUpperCase();
+            const lastName = lastNameInput.value.trim().toUpperCase();
+
+            // Clear previous messages and results
+            messageBox.classList.add('hidden');
+            resultText.textContent = 'Your name will appear here.';
+
+            if (!firstName || !lastName) {
+                showMessage('Please enter both your first and last name.');
+                return;
+            }
+
+            const firstInitial = firstName.charAt(0);
+            const lastInitial = lastName.charAt(0);
+
+            // Get the corresponding words from the lists
+            const adjective = adjectives[firstInitial];
+            const animal = animals[lastInitial];
+
+            // Check if both words were found
+            if (adjective && animal) {
+                resultText.textContent = `${adjective} ${animal}`;
+                resultText.classList.remove('italic', 'text-gray-700');
+                resultText.classList.add('text-indigo-600');
+            } else {
+                let errorMessage = '';
+                if (!adjective && !animal) {
+                    errorMessage = 'Could not find a match for both initials. Please use a different name.';
+                } else if (!adjective) {
+                    errorMessage = `Could not find an adjective for the letter "${firstInitial}".`;
+                } else {
+                    errorMessage = `Could not find an animal for the letter "${lastInitial}".`;
+                }
+                showMessage(errorMessage);
+                resultText.textContent = 'Oops! Try again.';
+            }
+        });
+    </script>
+</body>
+</html>
+
